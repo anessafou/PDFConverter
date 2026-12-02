@@ -9,7 +9,6 @@ import ContactPage from '@/app/contact/page';
 import PrivacyPage from '@/app/privacy/page';
 import TermsPage from '@/app/terms/page';
 import { translate } from '@/locales/translate';
-// src/app/[toolSlug]/[localizedSlug]/page.tsx
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import {
@@ -34,7 +33,6 @@ export async function generateMetadata({
   params: Promise<{ toolSlug: string; localizedSlug: string }>;
 }): Promise<Metadata> {
   const { toolSlug, localizedSlug } = await params;
-  
   const locale = toolSlug as Locale;
 
   if (!SUPPORTED_LOCALES.includes(locale)) {
@@ -72,17 +70,16 @@ export default async function LocalizedToolPage({
 }: {
   params: Promise<{ toolSlug: string; localizedSlug: string }>;
 }) {
-  const t = (value: string) => translate(locale, value);
-
   const { toolSlug, localizedSlug } = await params;
   const locale = toolSlug as Locale;
-  const t = (value: string) => translate(locale, value);
 
   if (!SUPPORTED_LOCALES.includes(locale)) {
     notFound();
   }
 
+  const t = (value: string) => translate(locale, value);
   const isRTL = LOCALES_CONFIG[locale]?.dir === 'rtl';
+
   if (localizedSlug === 'contact') return <ContactPage />;
   if (localizedSlug === 'privacy') return <PrivacyPage />;
   if (localizedSlug === 'terms') return <TermsPage />;

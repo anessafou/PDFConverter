@@ -3,7 +3,6 @@ import { pageMetadata } from '@/config/page-metadata';
 
 import { translate } from '@/locales/translate';
 import { localizePath } from '@/locales/routing';
-// src/app/[toolSlug]/page.tsx
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -46,23 +45,18 @@ export default async function ToolOrLocalePage({
 }: {
   params: Promise<{ toolSlug: string }>;
 }) {
-  const locale = await requestLocale();
-  const t = (value: string) => translate(locale, value);
-  const linkTo = (href: string) => localizePath(href, locale);
-
   const { toolSlug } = await params;
 
   // 1. Localized homepage check
   if (SUPPORTED_LOCALES.includes(toolSlug as Locale)) {
-    const locale = toolSlug as Locale;
-    return <HomeTemplate locale={locale} />;
+    return <HomeTemplate locale={toolSlug as Locale} />;
   }
 
+  // 2. English Tool logic
   const locale: Locale = 'en';
   const t = (value: string) => translate(locale, value);
   const linkTo = (href: string) => localizePath(href, locale);
 
-  // 2. English Tool logic
   const tool = TOOLS_REGISTRY[toolSlug];
   if (!tool) notFound();
 
