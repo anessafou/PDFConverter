@@ -46,6 +46,10 @@ export default async function ToolOrLocalePage({
 }: {
   params: Promise<{ toolSlug: string }>;
 }) {
+  const locale = await requestLocale();
+  const t = (value: string) => translate(locale, value);
+  const linkTo = (href: string) => localizePath(href, locale);
+
   const { toolSlug } = await params;
 
   // 1. Localized homepage check

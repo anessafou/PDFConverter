@@ -72,6 +72,8 @@ export default async function LocalizedToolPage({
 }: {
   params: Promise<{ toolSlug: string; localizedSlug: string }>;
 }) {
+  const t = (value: string) => translate(locale, value);
+
   const { toolSlug, localizedSlug } = await params;
   const locale = toolSlug as Locale;
   const t = (value: string) => translate(locale, value);
