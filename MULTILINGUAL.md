@@ -7,7 +7,7 @@ The original selector changed the URL, but most rendered text was hard-coded in 
 - Reused DICTIONARIES and completed titles, descriptions and FAQs for all 86 tools in French, Spanish, German and Arabic.
 - Added a shared UI catalog for navigation, homepage, controls, reviews, validation messages, document viewer, image converter, Markdown editor, contact and legal pages.
 - Connected components through explicit translation calls and a shared LocaleProvider. User documents, filenames and review content are preserved.
-- Added shared URL localization that preserves existing translated slugs, pSEO modifiers, query strings and anchors. The locale cookie restores language for unprefixed navigation; an explicit locale URL wins.
+- Added shared URL localization that preserves translated slugs, pSEO modifiers, query strings and anchors. Unprefixed public URLs serve English. Alternate localized tool slugs permanently redirect to their canonical localized URLs.
 - Restored the dedicated image converter, document viewer and Markdown editor on their localized routes, and added localized category/support routes.
 - Localized metadata, canonical and alternate links, breadcrumbs and structured data. Production HTML carries the correct lang and dir attributes.
 - Enabled Arabic RTL for the document and existing text alignment, with RTL-aware review carousel navigation.

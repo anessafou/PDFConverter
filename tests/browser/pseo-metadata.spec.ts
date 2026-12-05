@@ -43,7 +43,6 @@ test('published guides render server locale attributes and reciprocal social and
 
 test('the language selector updates language and direction through client navigation', async ({ page }) => {
   await page.goto(guides[1][1], { waitUntil: 'domcontentloaded' });
-  await expect.poll(async () => (await page.context().cookies()).find(cookie => cookie.name === 'NEXT_LOCALE')?.value).toBe('fr');
   for (const [from, to, label, path] of [
     ['fr', 'ar', 'العربية', guides[4][1]],
     ['ar', 'en', 'English', guides[0][1]],
@@ -54,6 +53,27 @@ test('the language selector updates language and direction through client naviga
     await expect(page.locator('html')).toHaveAttribute('lang', to);
     await expect(page.locator('html')).toHaveAttribute('dir', to === 'ar' ? 'rtl' : 'ltr');
   }
+});
+
+test('page URLs determine the language and localized tool aliases redirect to the canonical URL', async ({ request }) => {
+  const english = await request.get('/image-converter', {
+    headers: { cookie: 'NEXT_LOCALE=es' },
+    maxRedirects: 0,
+  });
+  expect(english.status()).toBe(200);
+  expect(await english.text()).toMatch(/<html\b[^>]*lang="en"/);
+
+  const canonicalPath = '/fr/convertisseur-image';
+  const duplicate = await request.get('/fr/image-converter?source=guide', { maxRedirects: 0 });
+  expect(duplicate.status()).toBe(308);
+  const destination = new URL(duplicate.headers().location!, duplicate.url());
+  expect(destination.pathname + destination.search).toBe(canonicalPath + '?source=guide');
+
+  const canonical = await request.get(canonicalPath, { maxRedirects: 0 });
+  expect(canonical.status()).toBe(200);
+  const html = await canonical.text();
+  expect(html).toMatch(/<html\b[^>]*lang="fr"/);
+  expect(html).toContain(`<link rel="canonical" href="${site}${canonicalPath}"`);
 });
 
 test('existing home, category, support and utility pages link back to each language equivalent', async ({ page }) => {

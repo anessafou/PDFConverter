@@ -1,19 +1,26 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SUPPORTED_LOCALES, type Locale } from '@/config/i18n-registry';
-import { localizePath, localeFromPath } from '@/locales/routing';
+import { getCanonicalSlugFromLocalized, getLocalizedSlug } from '@/config/i18n-registry';
+import { localeFromPath } from '@/locales/routing';
+
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const cookie = request.cookies.get('NEXT_LOCALE')?.value as Locale | undefined;
-  const hasLocale = SUPPORTED_LOCALES.includes(pathname.split('/')[1] as Locale);
-  if (!hasLocale && cookie && cookie !== 'en' && SUPPORTED_LOCALES.includes(cookie)) {
-    const destination = localizePath(pathname, cookie);
-    if (destination !== pathname) {
-      const url = request.nextUrl.clone(); url.pathname = destination;
-      return NextResponse.redirect(url, 307);
+  const locale = localeFromPath(pathname);
+  const [, , slug, remainingSegment] = pathname.split('/');
+
+  if (locale !== 'en' && slug && remainingSegment === undefined) {
+    const toolSlug = getCanonicalSlugFromLocalized(slug, locale) ?? slug;
+    const localizedSlug = getLocalizedSlug(toolSlug, locale);
+
+    if (localizedSlug !== slug) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = `/${locale}/${localizedSlug}`;
+      return NextResponse.redirect(destination, 308);
     }
   }
+
   const headers = new Headers(request.headers);
-  headers.set('x-pdfconverter-locale', localeFromPath(pathname));
+  headers.set('x-pdfconverter-locale', locale);
   return NextResponse.next({ request: { headers } });
 }
+
 export const config = { matcher: ['/((?!api|_next|.*\\..*).*)'] };

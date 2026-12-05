@@ -53,4 +53,4 @@ Tests use synthetic documents and local storage/database instances. Live Neon co
 
 ## Multilingual interface
 
-English, French, Spanish, German and Arabic are supported across the homepage and all services. Language selection is preserved in links and a preference cookie. Arabic uses RTL. See MULTILINGUAL.md for details and verification.
+English, French, Spanish, German and Arabic are supported across the homepage and all services. The URL determines the language, and internal links preserve it. Arabic uses RTL. See MULTILINGUAL.md for details and verification.
