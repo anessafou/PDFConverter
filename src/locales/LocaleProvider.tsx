@@ -11,7 +11,6 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
   useEffect(() => {
     document.documentElement.lang = active;
     document.documentElement.dir = LOCALES_CONFIG[active].dir;
-    document.cookie = 'NEXT_LOCALE=' + active + '; Path=/; Max-Age=31536000; SameSite=Lax';
   }, [active]);
   return <LocaleContext.Provider value={active}>{children}</LocaleContext.Provider>;
 }

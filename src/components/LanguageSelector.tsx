@@ -1,6 +1,6 @@
 // src/components/LanguageSelector.tsx
 'use client';
-import { useTranslations, useLocalizedPath, useLocale } from '@/locales/LocaleProvider';
+import { useLocale, useTranslations } from '@/locales/LocaleProvider';
 
 import { localizePath } from '@/locales/routing';
 
@@ -10,24 +10,16 @@ import {
   SUPPORTED_LOCALES,
   LOCALES_CONFIG,
   Locale,
-  getLocalizedSlug,
-  getCanonicalSlugFromLocalized,
 } from '@/config/i18n-registry';
 
 export default function LanguageSelector() {
-  const locale = useLocale();
+  const currentLocale = useLocale();
   const t = useTranslations();
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-
-  // Detect current active locale from URL path
-  const segments = pathname.split('/').filter(Boolean);
-  const firstSegment = segments[0] as Locale | undefined;
-  const currentLocale: Locale =
-    firstSegment && SUPPORTED_LOCALES.includes(firstSegment) ? firstSegment : 'en';
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -42,9 +34,6 @@ export default function LanguageSelector() {
   const handleSelectLanguage = (targetLocale: Locale) => {
     setIsOpen(false);
     if (targetLocale === currentLocale) return;
-
-    // 1. Language persistence via Cookie
-    document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000; SameSite=Lax`;
 
     router.push(localizePath(pathname + window.location.search + window.location.hash, targetLocale));
   };
