@@ -10,11 +10,9 @@ import { TOOLS_REGISTRY, PseoModifier } from '@/config/tools-registry';
 import { getPublishedPlatformModifiers } from '@/config/pseo-publication';
 import { SUPPORTED_LOCALES, Locale, generateHreflangAlternates } from '@/config/i18n-registry';
 import { DICTIONARIES } from '@/locales/dictionaries';
-import { getPublicReviewData } from '@/core/reviews/public-review-data';
+import { ToolRating, ToolReviewSchema, ToolReviewSection } from '@/components/reviews/ToolReviews';
 import HomeTemplate from '@/components/pseo/templates/HomeTemplate';
 import ConverterWidget from '@/components/ConverterWidget';
-import ReviewSection from '@/components/reviews/ReviewSection';
-import ReviewSchema from '@/components/reviews/ReviewSchema';
 import EnglishIntentLinks from '@/components/pseo/EnglishIntentLinks';
 import { getEnglishCoreToolGuide } from '@/config/english-core-tool-content';
 
@@ -64,23 +62,13 @@ export default async function ToolOrLocalePage({
   const englishGuide = getEnglishCoreToolGuide(tool.slug);
   const allowedModifiers = getPublishedPlatformModifiers(tool.slug);
 
-  const { stats, reviews } = await getPublicReviewData(tool.slug);
-
   return (
     <main className="min-h-screen bg-slate-50 dark:bg-darkBg py-12 px-4 transition-colors">
-      <ReviewSchema toolName={t(tool.name)} toolDescription={copy.description} toolSlug={tool.slug} stats={stats} reviews={reviews} />
+      <ToolReviewSchema toolName={t(tool.name)} toolDescription={copy.description} toolSlug={tool.slug} />
 
       <div className="max-w-4xl mx-auto text-center space-y-4">
         <Breadcrumbs locale={locale} centered trail={toolTrail(locale, tool)} />
-        {stats && stats.reviewCount > 0 && (
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-[#111625] rounded-full border border-slate-200 dark:border-slate-800 shadow-sm text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <span className="font-bold text-slate-900 dark:text-white">{t(stats.ratingValue.toFixed(1).replace('.', ','))}</span>
-            <span className="text-amber-400 text-sm">★★★★★</span>
-            <span className="text-slate-500">({t(stats.reviewCount.toLocaleString())})</span>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <span className="text-emerald-600 font-bold">{t("Free")}</span>
-          </div>
-        )}
+        <ToolRating toolSlug={tool.slug} locale={locale} freeLabel={t("Free")} />
 
         <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           {copy.h1}
@@ -140,7 +128,7 @@ export default async function ToolOrLocalePage({
           </div>
         </section>
 
-        <ReviewSection itemSlug={tool.slug} toolName={t(tool.name)} initialStats={stats} initialReviews={reviews} />
+        <ToolReviewSection toolSlug={tool.slug} toolName={t(tool.name)} />
       </div>
     </main>
   );

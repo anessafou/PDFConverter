@@ -7,8 +7,7 @@ import { translate } from '@/locales/translate';
 // src/app/markdown-editor/page.tsx
 import { Metadata } from 'next';
 import MarkdownEditorClient from './MarkdownEditorClient';
-import { getPublicReviewData } from '@/core/reviews/public-review-data';
-import ReviewSchema from '@/components/reviews/ReviewSchema';
+import { ToolReviewSchema } from '@/components/reviews/ToolReviews';
 
 export const revalidate = 3600;
 
@@ -19,22 +18,20 @@ export const metadata: Metadata = pageMetadata('en',
   languages.en, languages,
 );
 
-export default async function MarkdownEditorPage() {
+export default function MarkdownEditorPage() {
   const locale = 'en' as const;
   const t = (value: string) => translate(locale, value);
 
-  const { stats, reviews } = await getPublicReviewData('markdown-editor');
-
   return (
     <>
-      <ReviewSchema
+      <ToolReviewSchema
         toolName={t("Markdown Editor")}
         toolDescription={t("Interactive browser-based live Markdown editor and previewer with real-time split screen.")}
         toolSlug="markdown-editor"
-        stats={stats}
-        reviews={reviews}
       />
-      <MarkdownEditorClient initialStats={stats} initialReviews={reviews} breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['markdown-editor'])} />} />
+      <MarkdownEditorClient
+        breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['markdown-editor'])} />}
+      />
     </>
   );
 }

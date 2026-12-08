@@ -7,8 +7,7 @@ import { translate } from '@/locales/translate';
 // src/app/view-documents-online/page.tsx
 import { Metadata } from 'next';
 import DocumentViewerClient from './DocumentViewerClient';
-import { getPublicReviewData } from '@/core/reviews/public-review-data';
-import ReviewSchema from '@/components/reviews/ReviewSchema';
+import { ToolReviewSchema } from '@/components/reviews/ToolReviews';
 
 export const revalidate = 3600;
 
@@ -19,22 +18,20 @@ export const metadata: Metadata = pageMetadata('en',
   languages.en, languages,
 );
 
-export default async function ViewDocumentsOnlinePage() {
+export default function ViewDocumentsOnlinePage() {
   const locale = 'en' as const;
   const t = (value: string) => translate(locale, value);
 
-  const { stats, reviews } = await getPublicReviewData('view-documents-online');
-
   return (
     <>
-      <ReviewSchema
+      <ToolReviewSchema
         toolName={t("View Documents Online")}
         toolDescription={t("Open and preview PDF, Word DOCX, Excel XLSX, PPTX, CSV, and image files directly in your browser without software.")}
         toolSlug="view-documents-online"
-        stats={stats}
-        reviews={reviews}
       />
-      <DocumentViewerClient initialStats={stats} initialReviews={reviews} breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['view-documents-online'])} />} />
+      <DocumentViewerClient
+        breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['view-documents-online'])} />}
+      />
     </>
   );
 }
