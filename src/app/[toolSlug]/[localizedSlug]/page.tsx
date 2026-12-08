@@ -21,9 +21,7 @@ import {
 import { TOOLS_REGISTRY } from '@/config/tools-registry';
 import { DICTIONARIES } from '@/locales/dictionaries';
 import ConverterWidget from '@/components/ConverterWidget';
-import ReviewSection from '@/components/reviews/ReviewSection';
-import ReviewSchema from '@/components/reviews/ReviewSchema';
-import { getPublicReviewData } from '@/core/reviews/public-review-data';
+import { ToolRating, ToolReviewSchema, ToolReviewSection } from '@/components/reviews/ToolReviews';
 
 export const revalidate = 3600;
 
@@ -93,36 +91,29 @@ export default async function LocalizedToolPage({
   const dict = DICTIONARIES[locale];
   const toolContent = dict.tools[canonicalSlug];
 
-  const { stats, reviews } = await getPublicReviewData(tool.slug);
-
   const breadcrumb = <Breadcrumbs locale={locale} centered trail={toolTrail(locale, tool)} />;
   const guideLinks = <LocalizedGuideLinks locale={locale} toolSlug={tool.slug} />;
   const Utility = canonicalSlug === 'image-converter' ? ImageConverterClient : canonicalSlug === 'view-documents-online' ? DocumentViewerClient : canonicalSlug === 'markdown-editor' ? MarkdownEditorClient : null;
-  if (Utility) return <><ReviewSchema toolName={t(toolContent.h1)} toolDescription={t(toolContent.description)} toolSlug={canonicalSlug} stats={stats} reviews={reviews} /><Utility initialStats={stats} initialReviews={reviews} breadcrumb={breadcrumb} guideLinks={guideLinks} /></>;
+  if (Utility) {
+    return (
+      <>
+        <ToolReviewSchema toolName={t(toolContent.h1)} toolDescription={t(toolContent.description)} toolSlug={canonicalSlug} />
+        <Utility breadcrumb={breadcrumb} guideLinks={guideLinks} />
+      </>
+    );
+  }
 
   return (
     <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-slate-50 dark:bg-darkBg py-12 px-4 transition-colors">
-      <ReviewSchema
+      <ToolReviewSchema
         toolName={t(toolContent?.h1 || tool.name)}
         toolDescription={t(toolContent?.description || tool.description)}
         toolSlug={canonicalSlug}
-        stats={stats}
-        reviews={reviews}
       />
 
       <div className="max-w-4xl mx-auto text-center space-y-4">
         {breadcrumb}
-        {stats && stats.reviewCount > 0 && (
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-[#111625] rounded-full border border-slate-200 dark:border-slate-800 shadow-sm text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <span className="font-bold text-slate-900 dark:text-white">
-              {t(stats.ratingValue.toFixed(1).replace('.', ','))}
-            </span>
-            <span className="text-amber-400 text-sm">★★★★★</span>
-            <span className="text-slate-500">({t(stats.reviewCount.toLocaleString())})</span>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <span className="text-emerald-600 font-bold">{t(dict.common.freeBadge.split('•')[0].trim())}</span>
-          </div>
-        )}
+        <ToolRating toolSlug={canonicalSlug} locale={locale} freeLabel={t(dict.common.freeBadge.split('•')[0].trim())} />
 
         <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           {t(toolContent?.h1 || tool.name)}
@@ -154,12 +145,7 @@ export default async function LocalizedToolPage({
           </section>
         )}
 
-        <ReviewSection
-          itemSlug={canonicalSlug}
-          toolName={t(toolContent?.h1 || tool.name)}
-          initialStats={stats}
-          initialReviews={reviews}
-        />
+        <ToolReviewSection toolSlug={canonicalSlug} toolName={t(toolContent?.h1 || tool.name)} />
       </div>
     </div>
   );

@@ -7,8 +7,7 @@ import { translate } from '@/locales/translate';
 // src/app/image-converter/page.tsx
 import { Metadata } from 'next';
 import ImageConverterClient from './ImageConverterClient';
-import { getPublicReviewData } from '@/core/reviews/public-review-data';
-import ReviewSchema from '@/components/reviews/ReviewSchema';
+import { ToolReviewSchema } from '@/components/reviews/ToolReviews';
 import EnglishIntentLinks from '@/components/pseo/EnglishIntentLinks';
 
 export const revalidate = 3600;
@@ -20,22 +19,21 @@ export const metadata: Metadata = pageMetadata('en',
   languages.en, languages,
 );
 
-export default async function ImageConverterPage() {
+export default function ImageConverterPage() {
   const locale = 'en' as const;
   const t = (value: string) => translate(locale, value);
 
-  const { stats, reviews } = await getPublicReviewData('image-converter');
-
   return (
     <>
-      <ReviewSchema
+      <ToolReviewSchema
         toolName={t("Image Converter")}
         toolDescription={t("Universal multi-format bulk image converter. Convert JPG, PNG, WebP, GIF, BMP, TIFF, and ICO directly in your browser.")}
         toolSlug="image-converter"
-        stats={stats}
-        reviews={reviews}
       />
-      <ImageConverterClient initialStats={stats} initialReviews={reviews} breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['image-converter'])} />} guideLinks={<EnglishIntentLinks toolSlug="image-converter" />} />
+      <ImageConverterClient
+        breadcrumb={<Breadcrumbs locale={locale} centered trail={toolTrail(locale, TOOLS_REGISTRY['image-converter'])} />}
+        guideLinks={<EnglishIntentLinks toolSlug="image-converter" />}
+      />
     </>
   );
 }
